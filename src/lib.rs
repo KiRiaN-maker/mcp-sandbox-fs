@@ -12,6 +12,7 @@ pub mod framing;
 pub mod glob;
 pub mod jsonrpc;
 pub mod policy;
+pub mod redact;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
