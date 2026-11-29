@@ -1,0 +1,66 @@
+# mcp-pulse policy: "strict-readonly" profile
+#
+# For untrusted servers and exploratory sessions: only read-only tools run,
+# path traversal and credential files are blocked even for them, every call
+# is rate limited, and requests and responses are size-capped so a single
+# result cannot flood the model's context window.
+#
+#   mcp-pulse init --profile strict-readonly
+#   mcp-pulse check mcp-pulse.toml
+
+mode = "enforce"
+
+# Blocked calls come back as tool results, so the model reads the reason and
+# can choose another approach instead of retrying blindly.
+block_response = "tool_result"
+
+[tools]
+allow = []
+deny = ["*exec*", "*shell*", "*command*", "*eval*", "*run_*"]
+read_only = true
+# Servers that annotate their tools (readOnlyHint = true) need nothing here.
+# For servers that do not, allow tools whose names promise read-only access:
+read_only_tools = ["read_*", "list_*", "search_*", "get_*"]
+trust_annotations = true
+hide_denied = true
+
+[limits]
+max_payload_bytes = 65_536
+max_response_bytes = 2_097_152
+calls_per_minute = 60
+
+[limits.per_tool]
+"search_*" = 20
+
+[[rules]]
+name = "path-traversal"
+description = "parent-directory segments in paths"
+pattern = '''(^|[\\/])\.\.([\\/]|$)'''
+
+[[rules]]
+name = "dotenv-files"
+description = ".env files usually hold credentials"
+pattern = '''(?i)(^|[\s/\\'"=:])\.env(rc)?($|[\s.\\/'";:|&)])'''
+
+[[rules]]
+name = "ssh-keys"
+description = "SSH keys and configuration"
+pattern = '''(?i)(^|[\s/\\'"=:~])\.ssh([\\/]|$)|(^|[\s/\\'"=:])id_(rsa|dsa|ecdsa|ed25519)($|[\s'"])'''
+
+[[rules]]
+name = "cloud-credentials"
+description = "cloud, registry and git credential stores"
+pattern = '''(?i)(^|[\s/\\'"=:~])\.(aws[\\/]credentials|kube[\\/]config|docker[\\/]config\.json|netrc|pgpass|git-credentials|npmrc|pypirc)($|[\s'"\\/])|application_default_credentials\.json'''
+
+[[rules]]
+name = "system-files"
+description = "system credential and kernel interfaces"
+pattern = '''(^|[\s'"=:(])/(etc/(shadow|gshadow|sudoers|master\.passwd)|proc/[^/\s]+/(environ|mem)|dev/(mem|kmem))\b'''
+
+[redaction]
+enabled = true
+stderr = true
+disable = []
+
+[audit]
+include_arguments = false

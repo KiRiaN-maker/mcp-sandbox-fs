@@ -1,0 +1,89 @@
+# mcp-pulse policy: "balanced" profile (the `mcp-pulse init` default)
+#
+# A sensible default for wrapping a general-purpose MCP server: destructive
+# tools and well-known credential files are blocked, secrets are masked in
+# everything the server sends back, and a generous rate limit stops runaway
+# loops.
+#
+#   Validate:  mcp-pulse check mcp-pulse.toml
+#   Use:       mcp-pulse wrap --config mcp-pulse.toml -- <server command...>
+#   Reference: https://github.com/KiRiaN-maker/mcp-sandbox-fs#policy-reference
+
+# "enforce" blocks violations. "audit" forwards everything and only records
+# what would have been blocked; use it to try a policy without breaking work.
+mode = "enforce"
+
+# How a blocked tools/call is answered: "error" (a JSON-RPC error) or
+# "tool_result" (a tool result with isError = true that the model can read).
+block_response = "error"
+
+[tools]
+# Glob patterns (`*`, `?`) matched against tool names as the server exposes
+# them. An empty allow list allows every tool that is not denied. Deny always
+# wins over allow.
+allow = []
+deny = ["*delete*", "*remove*", "*destroy*", "*drop_*", "*truncate*"]
+
+# Read-only mode allows only tools the server annotates with
+# readOnlyHint = true (when trust_annotations is on) plus read_only_tools.
+read_only = false
+read_only_tools = []
+trust_annotations = true
+
+# Remove blocked tools from tools/list so the model never sees them.
+hide_denied = true
+
+[limits]
+max_payload_bytes = 1_048_576   # largest tools/call request (0 = unlimited)
+max_response_bytes = 0          # largest server response forwarded (0 = unlimited)
+calls_per_minute = 300          # tools/call budget per rolling minute (0 = unlimited)
+
+[limits.per_tool]
+# Budgets per glob pattern, shared by every tool the pattern matches:
+# "fetch*" = 30
+
+# Argument rules: a call is blocked when any string in its arguments (or the
+# URI of a resources/read) matches the pattern. Strings are also checked
+# after percent-decoding and `.`/`..` path normalization.
+
+[[rules]]
+name = "dotenv-files"
+description = ".env files usually hold credentials"
+pattern = '''(?i)(^|[\s/\\'"=:])\.env(rc)?($|[\s.\\/'";:|&)])'''
+
+[[rules]]
+name = "ssh-keys"
+description = "SSH keys and configuration"
+pattern = '''(?i)(^|[\s/\\'"=:~])\.ssh([\\/]|$)|(^|[\s/\\'"=:])id_(rsa|dsa|ecdsa|ed25519)($|[\s'"])'''
+
+[[rules]]
+name = "cloud-credentials"
+description = "cloud, registry and git credential stores"
+pattern = '''(?i)(^|[\s/\\'"=:~])\.(aws[\\/]credentials|kube[\\/]config|docker[\\/]config\.json|netrc|pgpass|git-credentials|npmrc|pypirc)($|[\s'"\\/])|application_default_credentials\.json'''
+
+[[rules]]
+name = "system-credentials"
+description = "system password and sudo configuration"
+pattern = '''(^|[\s'"=:(])/etc/(shadow|gshadow|sudoers|master\.passwd)\b'''
+
+[[rules]]
+name = "destructive-shell"
+description = "recursive force deletes, disk formatting and fork bombs"
+pattern = '''(?i)\brm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r|--recursive\s+--force|--force\s+--recursive)\b|\bmkfs(\.\w+)?\b|\bdd\s+[^|;&]*\bof=/dev/(sd|hd|nvme|disk|mmcblk)|:\(\)\s*\{\s*:\|:&\s*\};:'''
+tools = ["*shell*", "*exec*", "*command*", "*terminal*", "*bash*", "*run*"]
+
+[redaction]
+enabled = true
+stderr = true     # the server's stderr usually ends up in client log files
+disable = []      # built-in detectors to turn off; list them with `mcp-pulse detectors`
+
+# Additional secret formats. A capture group named `secret` limits masking to
+# that part of the match.
+# [[redaction.custom]]
+# name = "internal_token"
+# pattern = 'itk_[A-Za-z0-9]{32}'
+
+[audit]
+# JSONL audit log, relative to this file. Can also be set with --audit-log.
+# path = "mcp-pulse-audit.jsonl"
+include_arguments = false

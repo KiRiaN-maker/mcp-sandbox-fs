@@ -1,0 +1,39 @@
+# mcp-pulse policy: "audit-only" profile
+#
+# Observe before you enforce. Nothing is blocked: every request is forwarded,
+# and the audit log records which ones the rules below *would* have blocked
+# (decision = "flag"). Secrets are still masked. Review the results with
+# `mcp-pulse stats`, then switch `mode` to "enforce".
+#
+#   mcp-pulse init --profile audit-only
+
+mode = "audit"
+
+[tools]
+deny = ["*delete*", "*remove*", "*destroy*", "*drop_*", "*truncate*"]
+
+[limits]
+calls_per_minute = 300
+
+[[rules]]
+name = "dotenv-files"
+description = ".env files usually hold credentials"
+pattern = '''(?i)(^|[\s/\\'"=:])\.env(rc)?($|[\s.\\/'";:|&)])'''
+
+[[rules]]
+name = "ssh-keys"
+description = "SSH keys and configuration"
+pattern = '''(?i)(^|[\s/\\'"=:~])\.ssh([\\/]|$)|(^|[\s/\\'"=:])id_(rsa|dsa|ecdsa|ed25519)($|[\s'"])'''
+
+[[rules]]
+name = "cloud-credentials"
+description = "cloud, registry and git credential stores"
+pattern = '''(?i)(^|[\s/\\'"=:~])\.(aws[\\/]credentials|kube[\\/]config|docker[\\/]config\.json|netrc|pgpass|git-credentials|npmrc|pypirc)($|[\s'"\\/])|application_default_credentials\.json'''
+
+[redaction]
+enabled = true
+stderr = true
+
+[audit]
+path = "mcp-pulse-audit.jsonl"
+include_arguments = false

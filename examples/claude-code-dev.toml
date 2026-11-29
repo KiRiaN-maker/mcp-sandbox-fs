@@ -1,0 +1,61 @@
+# mcp-pulse policy: "claude-code-dev" profile
+#
+# For coding agents such as Claude Code working inside a project. Tools stay
+# available, but destructive shell and git commands and credential files are
+# blocked, secrets are masked before they reach the model, oversized results
+# are cut off, and every call is recorded for review with `mcp-pulse stats`.
+#
+#   mcp-pulse init --profile claude-code-dev
+#   claude mcp add fs -- mcp-pulse wrap --config mcp-pulse.toml -- <server command...>
+
+mode = "enforce"
+block_response = "tool_result"
+
+[tools]
+allow = []
+deny = ["*delete_repo*", "*delete_branch*", "*force_push*", "*drop_database*"]
+hide_denied = true
+
+[limits]
+max_payload_bytes = 4_194_304
+# Large enough for big files, small enough that one runaway result cannot
+# fill the context window.
+max_response_bytes = 8_388_608
+calls_per_minute = 600
+
+[[rules]]
+name = "dotenv-files"
+description = ".env files usually hold credentials"
+pattern = '''(?i)(^|[\s/\\'"=:])\.env(rc)?($|[\s.\\/'";:|&)])'''
+
+[[rules]]
+name = "ssh-keys"
+description = "SSH keys and configuration"
+pattern = '''(?i)(^|[\s/\\'"=:~])\.ssh([\\/]|$)|(^|[\s/\\'"=:])id_(rsa|dsa|ecdsa|ed25519)($|[\s'"])'''
+
+[[rules]]
+name = "cloud-credentials"
+description = "cloud, registry and git credential stores"
+pattern = '''(?i)(^|[\s/\\'"=:~])\.(aws[\\/]credentials|kube[\\/]config|docker[\\/]config\.json|netrc|pgpass|git-credentials|npmrc|pypirc)($|[\s'"\\/])|application_default_credentials\.json'''
+
+[[rules]]
+name = "destructive-shell"
+description = "recursive force deletes, disk formatting and fork bombs"
+pattern = '''(?i)\brm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r|--recursive\s+--force|--force\s+--recursive)\b|\bmkfs(\.\w+)?\b|\bdd\s+[^|;&]*\bof=/dev/(sd|hd|nvme|disk|mmcblk)|:\(\)\s*\{\s*:\|:&\s*\};:'''
+tools = ["*shell*", "*exec*", "*command*", "*terminal*", "*bash*", "*run*"]
+
+[[rules]]
+name = "git-history-rewrite"
+description = "force pushes, hard resets and forced cleans"
+pattern = '''(?i)\bgit\s+(push\b[^|;&\n]*\s(--force|-f)(\s|$)|reset\s+--hard\b|clean\s+-[a-z]*f)'''
+tools = ["*shell*", "*exec*", "*command*", "*terminal*", "*bash*", "*run*", "*git*"]
+
+[redaction]
+enabled = true
+stderr = true
+disable = []
+
+[audit]
+path = ".mcp-pulse/audit.jsonl"
+# Arguments are redacted and capped at 8 KiB per call before they are logged.
+include_arguments = true
