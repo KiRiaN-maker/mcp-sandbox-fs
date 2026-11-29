@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "mcp-pulse",
+      "args": [
+        "wrap",
+        "--config", "mcp-pulse.toml",
+        "--audit-log", ".mcp-pulse/audit.jsonl",
+        "--",
+        "npx", "-y", "@modelcontextprotocol/server-filesystem", "."
+      ]
+    }
+  }
+}

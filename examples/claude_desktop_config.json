@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "/Users/you/.cargo/bin/mcp-pulse",
+      "args": [
+        "wrap",
+        "--config", "/Users/you/.config/mcp-pulse/filesystem.toml",
+        "--audit-log", "/Users/you/.local/state/mcp-pulse/filesystem.jsonl",
+        "--metrics-file", "/Users/you/.local/state/mcp-pulse/filesystem.prom",
+        "--",
+        "npx", "-y", "@modelcontextprotocol/server-filesystem", "/Users/you/projects"
+      ]
+    },
+    "github": {
+      "command": "/Users/you/.cargo/bin/mcp-pulse",
+      "args": [
+        "wrap",
+        "--config", "/Users/you/.config/mcp-pulse/github.toml",
+        "--audit-log", "/Users/you/.local/state/mcp-pulse/github.jsonl",
+        "--",
+        "docker", "run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "ghcr.io/github/github-mcp-server"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "<your token>"
+      }
+    }
+  }
+}
