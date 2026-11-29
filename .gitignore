@@ -1,0 +1,15 @@
+# Build output
+/target
+**/*.rs.bk
+*.profraw
+
+# Local mcp-pulse artifacts
+.mcp-pulse/
+mcp-pulse-audit.jsonl
+*.prom
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

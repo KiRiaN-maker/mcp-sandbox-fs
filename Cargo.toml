@@ -1,0 +1,35 @@
+[package]
+name = "mcp-pulse"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Security and observability proxy for Model Context Protocol (MCP) servers: policy guard, secret redaction and per-call latency metrics for any stdio server."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/KiRiaN-maker/mcp-sandbox-fs"
+homepage = "https://github.com/KiRiaN-maker/mcp-sandbox-fs"
+documentation = "https://docs.rs/mcp-pulse"
+readme = "README.md"
+keywords = ["mcp", "model-context-protocol", "security", "proxy", "llm"]
+categories = ["command-line-utilities", "development-tools", "network-programming"]
+exclude = ["/.github", "/benches"]
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive", "env", "wrap_help"] }
+memchr = "2.8.3"
+regex = "1.13.2"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["preserve_order", "arbitrary_precision"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt", "macros", "io-std", "io-util", "process", "signal", "sync", "time"] }
+toml = "1.2.3"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std", "ansi"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = "symbols"
