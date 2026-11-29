@@ -27,7 +27,16 @@ tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std", "ansi"] }
 
 [dev-dependencies]
+libtest-mimic = "0.8.2"
 tempfile = "3.27.0"
+
+[[test]]
+name = "e2e"
+harness = false
+
+[[bench]]
+name = "overhead"
+harness = false
 
 [profile.release]
 codegen-units = 1
