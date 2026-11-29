@@ -7,5 +7,17 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod config;
 pub mod framing;
+pub mod glob;
 pub mod jsonrpc;
+pub mod policy;
+
+use std::sync::{Mutex, MutexGuard, PoisonError};
+
+/// Locks a mutex, recovering the data if a thread panicked while holding it.
+/// The protected values (counters, maps of pending requests) stay usable
+/// after a panic, and the proxy should keep relaying rather than abort.
+pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
