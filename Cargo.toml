@@ -6,7 +6,6 @@ rust-version = "1.85"
 description = "Security and observability proxy for Model Context Protocol (MCP) servers: policy guard, secret redaction and per-call latency metrics for any stdio server."
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/KiRiaN-maker/mcp-sandbox-fs"
-homepage = "https://github.com/KiRiaN-maker/mcp-sandbox-fs"
 documentation = "https://docs.rs/mcp-pulse"
 readme = "README.md"
 keywords = ["mcp", "model-context-protocol", "security", "proxy", "llm"]

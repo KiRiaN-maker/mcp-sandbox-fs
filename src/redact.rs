@@ -1153,7 +1153,7 @@ mod tests {
             ],
             "config": {"clientSecret": "Zr8xQ2pL9wK4", "apiKey": "short", "max_tokens": 9000},
             "progressToken": "abc-123-def",
-            "blob": format!("{ghp}"),
+            "blob": ghp.clone(),
         });
         let mut report = Report::default();
         Redactor::default().redact_value(&mut value, &mut report);
