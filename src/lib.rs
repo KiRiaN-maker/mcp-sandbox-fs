@@ -7,12 +7,16 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod audit;
 pub mod config;
 pub mod framing;
 pub mod glob;
 pub mod jsonrpc;
+pub mod metrics;
 pub mod policy;
 pub mod redact;
+pub mod stats;
+pub mod timefmt;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
