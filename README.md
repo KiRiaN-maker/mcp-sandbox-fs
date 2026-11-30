@@ -108,15 +108,15 @@ binaries for Linux (x86_64, aarch64) and macOS (Intel, Apple Silicon), a `SHA256
 build-provenance attestations:
 
 ```bash
-curl -LO https://github.com/KiRiaN-maker/mcp-sandbox-fs/releases/download/v0.1.0/mcp-pulse-v0.1.0-x86_64-unknown-linux-musl.tar.gz
+curl -LO https://github.com/KiRiaN-maker/mcp-sandbox-fs/releases/download/v1.0.4/mcp-pulse-v1.0.4-x86_64-unknown-linux-musl.tar.gz
 ```
 
 ```bash
-gh attestation verify mcp-pulse-v0.1.0-x86_64-unknown-linux-musl.tar.gz --repo KiRiaN-maker/mcp-sandbox-fs
+gh attestation verify mcp-pulse-v1.0.4-x86_64-unknown-linux-musl.tar.gz --repo KiRiaN-maker/mcp-sandbox-fs
 ```
 
 ```bash
-tar xzf mcp-pulse-v0.1.0-x86_64-unknown-linux-musl.tar.gz && sudo mv mcp-pulse /usr/local/bin/
+tar xzf mcp-pulse-v1.0.4-x86_64-unknown-linux-musl.tar.gz && sudo mv mcp-pulse /usr/local/bin/
 ```
 
 **With Cargo** (Rust 1.85 or newer):

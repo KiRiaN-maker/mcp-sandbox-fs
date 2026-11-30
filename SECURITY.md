@@ -8,7 +8,8 @@ it do that job better are very welcome.
 
 | Version | Supported |
 |---------|-----------|
-| 0.1.x   | Yes       |
+| 1.0.x   | Yes       |
+| 0.1.x   | No        |
 
 Security fixes are released as patch versions of the latest minor release.
 

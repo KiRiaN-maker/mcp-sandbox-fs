@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-11-30
+
+The project moves to the 1.0 release line. There are no functional changes
+since 0.1.0: the proxy, the policy format, the audit-log schema and the
+command-line interface are unchanged.
+
+### Changed
+
+- Every GitHub Action used by CI, CodeQL, Scorecard and the release workflow
+  is pinned to a full commit SHA, with the version tag kept in a comment for
+  Dependabot.
+
 ## [0.1.0] - 2026-11-30
 
 First public release.
@@ -58,5 +70,6 @@ First public release.
   CodeQL, OpenSSF Scorecard and a release workflow with build provenance
   attestations.
 
-[Unreleased]: https://github.com/KiRiaN-maker/mcp-sandbox-fs/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/KiRiaN-maker/mcp-sandbox-fs/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/KiRiaN-maker/mcp-sandbox-fs/compare/v0.1.0...v1.0.4
 [0.1.0]: https://github.com/KiRiaN-maker/mcp-sandbox-fs/releases/tag/v0.1.0
